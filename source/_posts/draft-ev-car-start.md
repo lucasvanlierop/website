@@ -4,7 +4,7 @@ title: Starting the EV conversion project for the Land Rover
 tags:
     - land rover
     - ev conversion
-    - project-discover-e
+    - projectdiscovere
 categories:
     - cars
 ---
@@ -18,5 +18,8 @@ Todo
     [vision on the future of electric cars](https://www.youtube.com/watch?v=6q7_xN0ilag)
 - [Lars Rengersen](https://twitter.com/oudevolvo), because of doing 
     [an actual EV conversion in the Netherlands compliant with Dutch law](https://www.oudevolvo.nl/ev-combi/)
+    
+    
+    ##https://electrek.co/2018/08/06/tesla-powered-audi-s5-conversion-electric-car/#disqus_thread
 
  

@@ -11,7 +11,7 @@ categories:
 
 # Vlog
 
-This is the story of My Land Rover discovert and how I converted it. I'm Lucas, professional software engineer by and I hobby mechanic. In this vlog I'll tell about my adventures in building and driving it. By now I feel bad that I didn't start vlogging about this project years ago like one of my examples Jehu Garcia, but at least I still have the pictures. Hopefully the project raises some questions so I can do a Q&A video. For now I will vlog the entire 9 years I've owned the car in one pilot episode
+This is the story of My Land Rover discovery and how I converted it. I'm Lucas, professional software engineer by and I hobby mechanic. In this vlog I'll tell about my adventures in building and driving it. By now I feel bad that I didn't start vlogging about this project years ago like one of my examples Jehu Garcia, but at least I still have the pictures. Hopefully the project raises some questions so I can do a Q&A video. For now I will vlog the entire 9 years I've owned the car in one pilot episode
 
 2008
 * Why I bought this vehicle?
