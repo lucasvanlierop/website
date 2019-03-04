@@ -2,12 +2,10 @@ version: '2'
 
 services:
   app:
-    restart: on-failure
     container_name: lucasvanlierop-website
     image: lucasvanlierop/website
 
   sass:
-    restart: on-failure
     container_name: lucasvanlierop-website-sass
     image: lucasvanlierop/website-sass
     build:
@@ -21,7 +19,6 @@ services:
   sculpin:
     build:
       context: ../../docker/sculpin
-    restart: on-failure
     container_name: lucasvanlierop-website-sculpin
     user: $HOST_UID:$HOST_GID
     working_dir: /app
