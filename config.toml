@@ -1,0 +1,30 @@
+base_url = "https://lucasvanlierop.nl"
+title = "Lucas van Lierop Blog"
+description = "About software development, cars, music and more"
+default_language = "en"
+
+compile_sass = true
+build_search_index = false
+
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+feed_limit = 10
+author = "Lucas van Lierop"
+
+taxonomies = [
+    { name = "categories", feed = true, paginate_by = 20 },
+    { name = "tags", feed = true, paginate_by = 20 },
+]
+
+[markdown]
+smart_punctuation = false
+
+[markdown.highlighting]
+theme = "monokai"
+
+[extra]
+author = "Lucas van Lierop"
+email = "me@lucasvanlierop.nl"
+twitter = "lucasvanlierop"
+disqus_shortname = "lucas-van-lierop"
+google_analytics_id = "UA-88979910-1"

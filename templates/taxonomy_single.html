@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ taxonomy.name | capitalize }} archive "{{ term.name }}"{% endblock %}
+{% block head_meta %}
+    <link rel="alternate" type="application/atom+xml" href="{{ term.permalink }}atom.xml" title="{{ config.title }} '{{ term.name }}' feed" />
+    <meta name="robots" content="noindex, follow">
+{% endblock %}
+{% block content %}
+<div class="blog">
+    <h2>"{{ term.name }}"</h2>
+    {% include "partials/archive.html" %}
+</div>
+{% endblock %}

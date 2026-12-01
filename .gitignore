@@ -1,9 +1,3 @@
-.built
-/source/css/*
-!/source/css/.gitkeep
-/.sculpin/
-/app/cache/*
-/app/logs/*
-/output_*/
-/source/components/
-/vendor/
+/public/
+/.env
+/.idea

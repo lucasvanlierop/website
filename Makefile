@@ -1,174 +1,53 @@
 SHELL=/bin/bash
 .DELETE_ON_ERROR:
 
-TARGET=$@
+# FTP settings, put them in a (git ignored) .env file, e.g.:
+#   FTP_HOST=ftp.example.transip.nl
+#   FTP_USER=...
+#   FTP_PASSWORD=...
+#   FTP_REMOTE_DIR=/www
+-include .env
+export
 
-export HOST_UID=$(shell id -u)
-export HOST_GID=$(shell id -g)
+FTP_REMOTE_DIR ?= /www
+ZOLA ?= zola
 
-PLATFORM := $(shell uname -s)
-ifeq ($(PLATFORM),Darwin)
-export DOCKER_HOST_IP_OR_NAME = docker.for.mac.localhost
-else ifeq ($(PLATFORM),Linux)
-export DOCKER_HOST_IP_OR_NAME=$(shell ip -f inet addr show docker0 | grep -Po 'inet \K[\d.]+')
-endif
+.PHONY: all
+all: build
 
+.PHONY: build
+build:
+	$(ZOLA) build
 
-include make/travis.mk
+.PHONY: serve
+serve:
+	$(ZOLA) serve --drafts
 
-all: docker/app/.built
+.PHONY: check
+check:
+	$(ZOLA) check
 
-export COMPOSE_PROJECT_NAME=lucasvanlierop-website
-export CI_FILE='env/ci/docker-compose.yml'
-
-~/.composer:
-	$(TARGET_MARKER_START)
-	mkdir -p ~/.composer
-	$(TARGET_MARKER_END)
-
-vendor: \
-	docker/sculpin/.built \
-	~/.composer \
-	composer.json \
-	composer.lock
-	$(TARGET_MARKER_START)
-	docker-compose -f $(CI_FILE) run --rm sculpin composer install
-	$(TARGET_MARKER_END)
-
-.PHONY:
+.PHONY: clean
 clean:
-	$(TARGET_MARKER_START)
-	rm -rfv source/css/*
-	rm -rfv output_prod/*
-	$(TARGET_MARKER_END)
+	rm -rf public
 
-source/css/pygments.css: docker/sculpin/.built
-	$(TARGET_MARKER_START)
-	docker-compose -f $(CI_FILE) run --rm sculpin sh \
-		bin/generate-pygments-css
-	$(TARGET_MARKER_END)
+# Usage: make new-post TITLE="My new post"
+.PHONY: new-post
+new-post:
+	@test -n "$(TITLE)" || (echo 'Usage: make new-post TITLE="My new post"' && exit 1)
+	@slug=$$(echo "$(TITLE)" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-|-$$//g'); \
+	file=content/blog/$$slug.md; \
+	test ! -e $$file || (echo "$$file already exists" && exit 1); \
+	d=$$(date +%Y-%m-%d); \
+	printf '+++\ntitle = "%s"\ndate = %s\npath = "blog/%s/%s/"\ndraft = true\n\n[taxonomies]\ncategories = []\ntags = []\n\n[extra]\n# image = "/images/blog/..."\n# image_alt = ""\n+++\n\n' \
+		"$(TITLE)" "$$d" "$$(echo $$d | tr - /)" "$$slug" > $$file; \
+	echo "Created $$file"
 
-docker/sass/.built: \
-	$(shell find docker/sass/* | grep .built)
-	$(TARGET_MARKER_START)
-	docker-compose -f $(CI_FILE) build sass
-	touch $@
-	$(TARGET_MARKER_END)
-
-docker/sculpin/.built: docker/sculpin/*
-	$(TARGET_MARKER_START)
-	docker-compose -f $(CI_FILE) build sculpin
-	touch $@
-	$(TARGET_MARKER_END)
-
-output_dev:
-	$(TARGET_MARKER_START)
-	mkdir -p $(TARGET)
-	$(TARGET_MARKER_END)
-
-# todo fix source/*
-output_prod: \
-	$(shell find source/) \
-	source/css \
-    docker/sculpin/.built \
-    vendor
-	$(TARGET_MARKER_START)
-	docker-compose -f $(CI_FILE) run --rm sculpin vendor/bin/sculpin generate \
-		--env=prod
-	$(TARGET_MARKER_END)
-
-source/css: \
-	docker/sass/.built \
-	source/css/pygments.css \
-	$(shell find source/scss/ | grep .built)
-	$(TARGET_MARKER_START)
-	docker-compose -f $(CI_FILE) run --rm sass --update /app/source/scss:/app/source/css
-	touch $@
-	$(TARGET_MARKER_END)
-
-docker/app/.built: \
-	docker/app/* \
-	output_prod
-	$(TARGET_MARKER_START)
-	docker-compose -f $(CI_FILE) build app
-	touch $@
-	$(TARGET_MARKER_END)
-
-.PHONY: up
-up: output_dev
-	docker-compose up
-
-.PHONY: down
-down:
-	docker-compose down
-
-.PHONY: test
-test: docker/app/.built
-	$(TARGET_MARKER_START)
-	docker-compose -f $(CI_FILE) up -d --no-build --force-recreate --remove-orphans
-	tests/smoke-test.sh
-	tests/validate-html.sh
-	docker-compose -f $(CI_FILE) stop
-	$(TARGET_MARKER_END)
-
-DOCKER_TUNNEL_CONTAINER=docker_swarm_ssh_tunnel
-DOCKER_TUNNEL_PORT=12374
-DOCKER_SWARM_HOST=lucasvanlierop.nl
-DEPLOY_USER=deploy
-DOCKER_STACK_FILE=env/prod/docker-compose.yml
-DOCKER_STACK_NAME=lucasvanlierop-website
-
+# Uploads the generated site via FTP(S) using lftp (mirror only uploads changes)
 .PHONY: deploy
-.SILENT: deploy
-deploy: \
-	traefik-production-certificate-store \
-	traefik-production-config \
-	tunnel-to-production-docker-socket
-	$(TARGET_MARKER_START)
-	docker \
-		-H localhost:$(DOCKER_TUNNEL_PORT) \
-		stack deploy \
-		--with-registry-auth \
-		-c $(DOCKER_STACK_FILE) \
-		--prune \
-		$(DOCKER_STACK_NAME)
-	$(TARGET_MARKER_END)
-
-.PHONY: traefik-production-certificate-store
-.SILENT: traefik-production-certificate-store
-traefik-production-certificate-store:
-	$(TARGET_MARKER_START)
-	# Create file Where Traefik can store it's certificates
-	ssh $(DEPLOY_USER)@$(DOCKER_SWARM_HOST) "(umask 600; touch /opt/traefik/acme.json)"
-	$(TARGET_MARKER_END)
-
-.PHONY: traefik-production-config
-.SILENT: traefik-production-config
-traefik-production-config:
-	$(TARGET_MARKER_START)
-	# Copy Traefik config file (Todo: this should be Swarm secret since this does not trigger a restart)
-	scp env/prod/traefik.toml $(DEPLOY_USER)@$(DOCKER_SWARM_HOST):/opt/traefik/traefik.toml
-	$(TARGET_MARKER_END)
-
-.SILENT: tunnel-to-production-docker-socket
-tunnel-to-production-docker-socket:
-	$(TARGET_MARKER_START)
-	# Create SSH tunnel to Docker Swarm cluster
-	@(docker ps | grep $(DOCKER_TUNNEL_CONTAINER)) || docker run \
-		-d \
-		--name $(DOCKER_TUNNEL_CONTAINER) \
-		-p $(DOCKER_TUNNEL_PORT):$(DOCKER_TUNNEL_PORT) \
-		-v $(SSH_AUTH_SOCK):/ssh-agent \
-		kingsquare/tunnel \
-		*:$(DOCKER_TUNNEL_PORT):/var/run/docker.sock \
-		$(DEPLOY_USER)@$(DOCKER_SWARM_HOST)
-
-	timeout 10 $(MAKE) wait-for-tunnel-to-production-docker-socket
-
-	$(TARGET_MARKER_END)
-
-wait-for-tunnel-to-production-docker-socket:
-	until docker -H localhost:$(DOCKER_TUNNEL_PORT) version 2>/dev/null 1>/dev/null > /dev/null; do \
-		echo "Waiting for docker tunnel"; \
-		sleep 1; \
-	done
+deploy: clean build
+	@test -n "$(FTP_HOST)" -a -n "$(FTP_USER)" -a -n "$(FTP_PASSWORD)" || (echo "Set FTP_HOST, FTP_USER and FTP_PASSWORD (see Makefile)" && exit 1)
+	lftp -u "$(FTP_USER),$(FTP_PASSWORD)" "$(FTP_HOST)" -e "\
+		set ssl:verify-certificate yes; \
+		mirror --reverse --delete --verbose --parallel=4 public/ $(FTP_REMOTE_DIR)/; \
+		bye"

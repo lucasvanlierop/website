@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Lucas van Lierop, freelance software developer #php #symfony #docker{% endblock %}
+{% block content %}
+{{ section.content | safe }}
+
+<aside class="blog">
+    <h2>Latest blogposts</h2>
+    {% set blog = get_section(path="blog/_index.md") %}
+    {% for post in blog.pages | slice(end=3) %}
+        {% include "partials/post_teaser.html" %}
+    {% endfor %}
+    <nav><a href="/blog/">Older Posts</a></nav>
+</aside>
+{% endblock %}
