@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /tags/
+Disallow: /categories/
+
+Sitemap: {{ get_url(path="sitemap.xml") }}

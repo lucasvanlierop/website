@@ -1,0 +1,15 @@
+{% set_global month = "" %}
+{% for post in paginator.pages %}
+    {% if post.date %}{% set this_month = post.date | date(format="%B %Y") %}{% else %}{% set this_month = "Undated (draft)" %}{% endif %}
+    {% if this_month != month %}
+        {% set_global month = this_month %}
+        <h3>{{ month }}</h3>
+    {% endif %}
+    {% include "partials/post_teaser.html" %}
+{% endfor %}
+{% if paginator.previous or paginator.next %}
+<nav class="article clearfix">
+    {% if paginator.previous %}<a class="previous" href="{{ paginator.previous }}" title="Previous Page"><span class="title">Previous Page</span></a>{% endif %}
+    {% if paginator.next %}<a class="next" href="{{ paginator.next }}" title="Next Page"><span class="title">Next Page</span></a>{% endif %}
+</nav>
+{% endif %}

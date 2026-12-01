@@ -1,0 +1,5 @@
+ErrorDocument 404 /404.html
+
+# Old Sculpin taxonomy URLs
+RedirectMatch 301 ^/blog/tags/(.*)$ /tags/$1
+RedirectMatch 301 ^/blog/categories/(.*)$ /categories/$1

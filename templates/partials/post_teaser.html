@@ -1,0 +1,13 @@
+<article class="block">
+    <h3>
+        {% if post.extra.image %}<span class="image" style="background-image:url('{{ post.extra.image }}');"></span>{% endif %}
+        <a href="{{ post.permalink }}">{{ post.title }}</a>
+    </h3>
+    <p>
+        {% if post.taxonomies.tags %}
+        {% for tag in post.taxonomies.tags %}<a href="{{ get_taxonomy_url(kind='tags', name=tag) }}">{{ tag }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        |
+        {% endif %}
+        {% if post.date %}{{ post.date | date(format="%Y, %B %-d") }}{% endif %}
+    </p>
+</article>

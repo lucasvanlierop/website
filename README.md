@@ -1,18 +1,17 @@
-[![Build Status](https://travis-ci.org/lucasvanlierop/website.svg?branch=master)](https://travis-ci.org/lucasvanlierop/website)
+# lucasvanlierop.nl
 
-#Website about my freelance developer activities.
+Website about my freelance developer activities, generated with [Zola](https://www.getzola.org/).
 
-This site uses [Sass](http://sass-lang.com/) for css and [Sculpin](https://sculpin.io/) for static site generation 
-and runs in [Docker](docker.io). Images are pushed to [Docker Hub](https://hub.docker.com/r/lucasvanlierop/website/)
+## Structure
 
-To develop:
+- `content/` pages and blog posts (`content/blog/`), drafts have `draft = true`
+- `templates/` Tera templates
+- `sass/` stylesheets (compiled by Zola)
+- `static/` images, favicon, `.htaccess`
 
-- export your user id as `$HOST_UID`
+## Usage
 
-- export your group id as `$HOST_GID`
-
-- run: `docker-compose up`
-
-To build and test run: `make test`
-
-To just build run: `make`
+- `make serve` local preview on http://127.0.0.1:1111 (including drafts)
+- `make build` build to `public/`
+- `make new-post TITLE="My new post"` create a draft post
+- `make deploy` build and upload `public/` via FTP (needs `lftp` and a `.env` with `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, optionally `FTP_REMOTE_DIR`, default `/www`)

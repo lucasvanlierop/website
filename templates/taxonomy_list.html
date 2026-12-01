@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ taxonomy.name | capitalize }}{% endblock %}
+{% block content %}
+<h2>{{ taxonomy.name | capitalize }}</h2>
+<ul>
+{% for term in terms %}
+    <li><a href="{{ term.permalink }}">{{ term.name }}</a></li>
+{% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block head_meta %}
+    <meta name="description" content="{{ page.title }} by Lucas van Lierop freelance software developer" />
+    <meta name="robots" content="index, follow">
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@{{ config.extra.twitter }}" />
+    <meta name="twitter:creator" content="@{{ config.extra.twitter }}" />
+    <meta name="twitter:title" content="{{ page.title }}" />
+    <meta property="og:url" content="{{ page.permalink }}" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="{{ page.title }}" />
+    {% if page.extra.image %}
+    <meta name="twitter:image" content="{{ get_url(path=page.extra.image) }}" />
+    <meta property="og:image" content="{{ get_url(path=page.extra.image) }}" />
+    {% endif %}
+{% endblock %}
+{% block content %}
+<article>
+    <header>
+        <h1 class="palette-petrol">{{ page.title }}</h1>
+    </header>
+    {% if page.extra.image %}
+    <div class="header-image">
+        <img src="{{ page.extra.image }}" alt="{{ page.extra.image_alt | default(value='') }}" />
+    </div>
+    {% endif %}
+    {% if page.date %}<span>{{ page.date | date(format="%Y, %B %-d") }}</span>{% endif %}
+    <div>
+        {{ page.content | safe }}
+    </div>
+    {% if page.taxonomies.categories %}
+    <p class="categories">
+        Categories:
+        {% for c in page.taxonomies.categories %}<a href="{{ get_taxonomy_url(kind='categories', name=c) }}">{{ c }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    {% if page.taxonomies.tags %}
+    <p class="tags">
+        Tags:
+        {% for t in page.taxonomies.tags %}<a href="{{ get_taxonomy_url(kind='tags', name=t) }}">{{ t }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    {% if page.lower or page.higher %}
+    <nav class="article">
+        <ul>
+            {% if page.higher %}<li>Next: <a class="next" href="{{ page.higher.permalink }}" title="{{ page.higher.title }}"><span class="title">{{ page.higher.title }}</span></a></li>{% endif %}
+            {% if page.lower %}<li>Previous: <a class="previous" href="{{ page.lower.permalink }}" title="{{ page.lower.title }}"><span class="title">{{ page.lower.title }}</span></a></li>{% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</article>
+
+{% if config.extra.disqus_shortname %}
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+    var disqus_shortname = '{{ config.extra.disqus_shortname }}';
+    (function () {
+        var dsq = document.createElement('script');
+        dsq.type = 'text/javascript';
+        dsq.async = true;
+        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the
+    <a href="https://disqus.com/?ref_noscript" rel="nofollow">comments powered by Disqus.</a>
+</noscript>
+{% endif %}
+{% endblock %}
